@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ElectroCalc Pro | Versão Melhorada</title><style>
+    :root{
+        --bg1:#0a1f2e;
+        --bg2:#05161f;
+        --card:#121c23ee;
+        --accent:#ffb347;
+        --accent2:#ff8c1a;
+        --text:#e9eef2;
+        --muted:#9bb3c2;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Segoe UI,Inter,Arial;}
+
+    body{
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding:20px;
+        background:radial-gradient(circle at 20% 20%,var(--bg1),var(--bg2));
+        color:var(--text);
+    }
+
+    .card{
+        width:100%;
+        max-width:820px;
+        background:var(--card);
+        border:1px solid rgba(255,180,71,.25);
+        border-radius:24px;
+        overflow:hidden;
+        box-shadow:0 20px 60px rgba(0,0,0,.5);
+    }
+
+    header{
+        padding:20px;
+        background:linear-gradient(135deg,#0f2230,#081821);
+        border-bottom:2px solid var(--accent);
+    }
+
+    header h1{
+        font-size:1.5rem;
+        display:flex;
+        justify-content:space-between;
+        flex-wrap:wrap;
+        gap:10px;
+    }
+
+    .badge{
+        background:linear-gradient(135deg,var(--accent),var(--accent2));
+        color:#111;
+        padding:4px 12px;
+        border-radius:999px;
+        font-weight:700;
+        font-size:.8rem;
+    }
+
+    .content{padding:20px;}
+
+    select, input{
+        width:100%;
+        padding:10px 12px;
+        border-radius:12px;
+        border:1px solid #2a4453;
+        background:#0b1a22;
+        color:var(--text);
+        outline:none;
+    }
+
+    label{font-size:.85rem;color:var(--muted);margin-bottom:6px;display:block;}
+
+    .group{display:none;animation:fade .25s ease;}
+    .group.active{display:block;}
+
+    @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
+
+    .row{margin-bottom:14px;}
+
+    button{
+        width:100%;
+        padding:14px;
+        border:none;
+        border-radius:999px;
+        background:linear-gradient(90deg,var(--accent),var(--accent2));
+        font-weight:800;
+        cursor:pointer;
+        margin-top:10px;
+    }
+
+    .result{
+        margin-top:18px;
+        padding:16px;
+        background:#06131a;
+        border:1px solid rgba(255,180,71,.2);
+        border-radius:16px;
+    }
+
+    .value{
+        font-size:1.4rem;
+        font-weight:800;
+        color:#ffd8a0;
+        margin-top:6px;
+    }
+
+    .info{font-size:.85rem;color:var(--muted);margin-top:8px;}
+
+</style>
+
+</head>
+<body><div class="card"><header>
+    <h1>
+        ⚡ ElectroCalc Pro
+        <span class="badge">Melhorado</span>
+    </h1>
+</header><div class="content"><label>Selecionar fenómeno</label>
+<select id="mode">
+    <option value="coulomb">Lei de Coulomb</option>
+    <option value="efield">Campo Elétrico</option>
+    <option value="mfield">Campo Magnético</option>
+    <option value="lorentz">Força de Lorentz</option>
+</select>
+
+<!-- Coulomb -->
+<div class="group active" id="coulomb">
+    <div class="row"><label>q1</label><input id="q1" value="2e-6"></div>
+    <div class="row"><label>q2</label><input id="q2" value="3e-6"></div>
+    <div class="row"><label>r</label><input id="r" value="0.05"></div>
+</div>
+
+<!-- Efield -->
+<div class="group" id="efield">
+    <div class="row"><label>q</label><input id="qe" value="5e-6"></div>
+    <div class="row"><label>r</label><input id="re" value="0.1"></div>
+</div>
+
+<!-- Mfield -->
+<div class="group" id="mfield">
+    <div class="row"><label>I</label><input id="i" value="10"></div>
+    <div class="row"><label>r</label><input id="rm" value="0.08"></div>
+</div>
+
+<!-- Lorentz -->
+<div class="group" id="lorentz">
+    <div class="row"><label>q</label><input id="ql" value="1.6e-19"></div>
+    <div class="row"><label>v</label><input id="v" value="2e6"></div>
+    <div class="row"><label>B</label><input id="b" value="0.5"></div>
+    <div class="row"><label>θ</label><input id="t" value="90"></div>
+</div>
+
+<button onclick="calc()">Calcular</button>
+
+<div class="result">
+    <div>Resultado</div>
+    <div class="value" id="out">—</div>
+    <div class="info" id="info">Insira os valores</div>
+</div>
+
+</div>
+</div><script>
+const k=8.9875517923e9;
+const mu0=4*Math.PI*1e-7;
+
+const mode=document.getElementById('mode');
+const groups=document.querySelectorAll('.group');
+
+mode.onchange=()=>{
+    groups.forEach(g=>g.classList.remove('active'));
+    document.getElementById(mode.value).classList.add('active');
+};
+
+function n(id){return parseFloat(document.getElementById(id).value);}
+
+function calc(){
+    let r="",info="";
+
+    if(mode.value==='coulomb'){
+        let F=k*Math.abs(n('q1')*n('q2'))/(n('r')**2);
+        r=F.toExponential(4)+' N';
+        info="Força eletrostática";
+    }
+
+    if(mode.value==='efield'){
+        let E=k*Math.abs(n('qe'))/(n('re')**2);
+        r=E.toExponential(4)+' N/C';
+        info="Campo elétrico";
+    }
+
+    if(mode.value==='mfield'){
+        let B=mu0*n('i')/(2*Math.PI*n('rm'));
+        r=B.toExponential(4)+' T';
+        info="Campo magnético";
+    }
+
+    if(mode.value==='lorentz'){
+        let t=n('t')*Math.PI/180;
+        let F=Math.abs(n('ql'))*n('v')*n('b')*Math.sin(t);
+        r=F.toExponential(4)+' N';
+        info="Força de Lorentz";
+    }
+
+    document.getElementById('out').innerText=r;
+    document.getElementById('info').innerText=info;
+}
+</script></body>
+</html>
